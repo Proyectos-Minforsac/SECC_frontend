@@ -6,8 +6,10 @@ import {
   RUBROS,
   formatearPorcentaje,
   pluralizar,
+  precioMinimo,
   semaforoMargen,
 } from '../services/calculoCostos';
+import PrecioMinimo from './PrecioMinimo';
 import { formatearMonto } from '../services/solicitudes';
 import type { DetalleEstimacion } from '../services/estimaciones';
 
@@ -84,6 +86,13 @@ export default function DesgloseEstimacion({ detalle }: { detalle: DetalleEstima
               {ETIQUETA_SEMAFORO[semaforo].texto}
             </span>
           </div>
+          <PrecioMinimo
+            precio={precioMinimo(e.costoFinal ?? 0, margenMinimo, enDolares ? e.tipoCambio ?? 0 : 1)}
+            margenMinimo={margenMinimo}
+            ventaSinIGV={e.ventaSinIGV ?? 0}
+            enDolares={enDolares}
+            tema="claro"
+          />
         </div>
       </section>
 
@@ -141,7 +150,7 @@ export default function DesgloseEstimacion({ detalle }: { detalle: DetalleEstima
                 <th className="py-2 px-3 font-semibold text-right">Cant.</th>
                 <th className="py-2 px-3 font-semibold text-right">Precio</th>
                 <th className="py-2 px-3 font-semibold text-right">Subtotal venta</th>
-                <th className="py-2 px-3 font-semibold text-right">Costo de compra</th>
+                <th className="py-2 px-3 font-semibold text-right">Costo de compra unitario</th>
                 <th className="py-2 pl-3 font-semibold text-right">Costo total</th>
               </tr>
             </thead>

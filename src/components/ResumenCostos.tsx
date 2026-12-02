@@ -1,4 +1,5 @@
-import { ETIQUETA_SEMAFORO, formatearPorcentaje, semaforoMargen, type ResultadoEstimacion } from '../services/calculoCostos';
+import { ETIQUETA_SEMAFORO, formatearPorcentaje, precioMinimo, semaforoMargen, type ResultadoEstimacion } from '../services/calculoCostos';
+import PrecioMinimo from './PrecioMinimo';
 import { formatearMonto } from '../services/solicitudes';
 
 interface ResumenCostosProps {
@@ -66,6 +67,16 @@ export default function ResumenCostos({ resultado: r, problemas, cargando, moned
           {ETIQUETA_SEMAFORO[semaforo].texto}
         </span>
       </div>
+
+      {!cargando && (
+        <PrecioMinimo
+          precio={precioMinimo(r.costoTotal, margenMinimo, r.tipoCambio)}
+          margenMinimo={margenMinimo}
+          ventaSinIGV={r.ventaSinIGV}
+          enDolares={enDolares}
+          tema="oscuro"
+        />
+      )}
 
       {!cargando && r.sinTasaImprevistos && (
         <p className="text-sm text-amber-300">

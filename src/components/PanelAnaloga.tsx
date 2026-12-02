@@ -35,6 +35,8 @@ interface PanelAnalogaProps {
   error?: string;
   // Lo que se está estimando, para mostrar el costo corregido con la desviación histórica
   costoParametrico: number;
+  // Provisión de imprevistos incluida en ese costo: la analogía no la usa, para no contarla dos veces
+  imprevistos: number;
   ventaSoles: number;
   tema: Tema;
   // Copia los parámetros con los que se estimó un servicio parecido (HU-36); sin él no se ofrece
@@ -47,9 +49,9 @@ const rango = (min: number | null, max: number | null, formato: (n: number) => s
 // Los servicios parecidos a esta cotización (HU-34, HU-35): cuántos hay, cuánto costaron y qué margen dejaron en la realidad,
 // y cuánto se equivocó en ellos el cálculo paramétrico. Con menos servicios que el mínimo del jefe no promedia ni sugiere
 // nada: «sin datos suficientes».
-export default function PanelAnaloga({ analoga, cargando = false, error = '', costoParametrico, ventaSoles, tema, onCopiar }: PanelAnalogaProps) {
+export default function PanelAnaloga({ analoga, cargando = false, error = '', costoParametrico, imprevistos, ventaSoles, tema, onCopiar }: PanelAnalogaProps) {
   const t = TEMAS[tema];
-  const sugerencia = sugerirCosto(analoga, costoParametrico, ventaSoles);
+  const sugerencia = sugerirCosto(analoga, costoParametrico, imprevistos, ventaSoles);
 
   return (
     <div className={t.caja}>
@@ -88,7 +90,7 @@ export default function PanelAnaloga({ analoga, cargando = false, error = '', co
               </div>
               {analoga.desviacion.relativaPromedio !== null && (
                 <div className="flex justify-between gap-3">
-                  <span className={t.suave}>Costo real frente al calculado ({analoga.desviacion.casos} servicios)</span>
+                  <span className={t.suave}>Costo real frente al calculado sin imprevistos ({analoga.desviacion.casos} servicios)</span>
                   <span className={t.texto}>
                     {analoga.desviacion.relativaPromedio > 0 ? '+' : ''}
                     {formatearPorcentaje(analoga.desviacion.relativaPromedio)}
@@ -106,7 +108,8 @@ export default function PanelAnaloga({ analoga, cargando = false, error = '', co
               <div>
                 <p className={`font-bold ${t.destacado}`}>Costo sugerido: {formatearMonto(sugerencia.costo)}</p>
                 <p className={`text-sm ${t.suave}`}>
-                  El paramétrico {sugerencia.desviacionPorcentaje >= 0 ? 'más' : 'menos'} {formatearPorcentaje(Math.abs(sugerencia.desviacionPorcentaje))}, como en servicios parecidos
+                  El costo sin imprevistos ({formatearMonto(costoParametrico - imprevistos)}){' '}
+                  {sugerencia.desviacionPorcentaje >= 0 ? 'más' : 'menos'} {formatearPorcentaje(Math.abs(sugerencia.desviacionPorcentaje))}, como en servicios parecidos
                 </p>
               </div>
               <span className={`text-right font-bold ${t.destacado}`}>

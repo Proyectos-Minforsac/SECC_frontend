@@ -46,7 +46,7 @@ export interface Analoga {
   margenReal: Estadistica;
   desviacion: {
     casos: number;
-    // Cuánto más (o menos) costó la realidad que el cálculo paramétrico, en %
+    // Cuánto más (o menos) costó la realidad que el cálculo paramétrico sin imprevistos, en %
     relativaPromedio: number | null;
     costoPromedio: number | null;
     margenPromedio: number | null;
@@ -64,12 +64,18 @@ export interface SugerenciaAnaloga {
   desviacionPorcentaje: number;
 }
 
-// Costo paramétrico corregido con la desviación histórica. Es la misma fórmula del servidor (services/analoga.js,
-// sugerir): aquí solo sirve para mostrarla mientras el trabajador cambia la hoja de costos; al cotizar el servidor guarda la suya.
-export function sugerirCosto(analoga: Analoga | null, costoParametrico: number, ventaSoles: number): SugerenciaAnaloga | null {
+// Costo paramétrico, sin su provisión de imprevistos, corregido con la desviación histórica (que ya incluye los
+// imprevistos que hubo: así no se cuentan dos veces). Es la misma fórmula del servidor (services/analoga.js, sugerir):
+// aquí solo sirve para mostrarla mientras el trabajador cambia la hoja de costos; al cotizar el servidor guarda la suya.
+export function sugerirCosto(
+  analoga: Analoga | null,
+  costoParametrico: number,
+  imprevistos: number,
+  ventaSoles: number,
+): SugerenciaAnaloga | null {
   if (!analoga?.sugerible || analoga.desviacion.relativaPromedio === null || !(costoParametrico > 0)) return null;
 
-  const costo = redondear(costoParametrico * (1 + analoga.desviacion.relativaPromedio / 100));
+  const costo = redondear((costoParametrico - imprevistos) * (1 + analoga.desviacion.relativaPromedio / 100));
   return {
     costo,
     margen: ventaSoles > 0 ? margenConCosto(ventaSoles, costo) : null,

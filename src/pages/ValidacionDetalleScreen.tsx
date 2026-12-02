@@ -135,11 +135,12 @@ export default function ValidacionDetalleScreen() {
                 tema="claro"
                 analoga={detalle.analoga}
                 costoParametrico={estimacion.costoParametrico ?? 0}
+                imprevistos={estimacion.costoImprevistos ?? 0}
                 ventaSoles={estimacion.ventaSoles ?? 0}
               />
               <DecisionValidacion
                 detalle={detalle}
-                costoSugerido={sugerirCosto(detalle.analoga, estimacion.costoParametrico ?? 0, estimacion.ventaSoles ?? 0)?.costo ?? null}
+                costoSugerido={sugerirCosto(detalle.analoga, estimacion.costoParametrico ?? 0, estimacion.costoImprevistos ?? 0, estimacion.ventaSoles ?? 0)?.costo ?? null}
                 guardando={guardando}
                 onValidar={(justificacion) =>
                   decidir(() => validarEstimacion(estimacion.estimacionId, justificacion), 'Cotización validada', 'fue validada. El trabajador ya puede descargar su PDF.')

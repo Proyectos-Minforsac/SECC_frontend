@@ -47,7 +47,7 @@ interface NuevaCotizacionState {
 const JUSTIFICACION_MINIMA = 10;
 
 // Tipos que se pueden elegir al agregar un ítem; sin uno de ellos el ítem no entra a la cotización.
-const TIPOS_DE_ITEM = ['Producto', 'Alquiler', 'Impresora'];
+const TIPOS_DE_ITEM = ['Producto', 'Alquiler', 'Impresora', 'Servicio'];
 
 const detalleImpresoraVacio: DetalleImpresora = {
   fecha: '',
@@ -389,7 +389,7 @@ export const NuevaCotizacionScreen = () => {
     // Los productos, impresoras y alquileres llevan costo de compra, que es de uso interno
     const itemLlevaCosto = TIPOS_CON_COSTO.includes(tipo);
     if (itemLlevaCosto && COSTO_OBLIGATORIO.includes(tipo) && costoCompra === '') {
-      mostrarToastError("Ingrese el costo de compra del ítem.");
+      mostrarToastError("Ingrese el costo de compra unitario del ítem.");
       return;
     }
 
@@ -435,7 +435,7 @@ export const NuevaCotizacionScreen = () => {
     setItemEditandoId(item.id);
     setNombreItem(item.nombre);
     setDescripcion(item.descripcion);
-    // Un ítem de una cotización anterior puede traer un tipo que ya no existe (Título, Servicio): hay que elegir uno nuevo
+    // Un ítem de una cotización anterior puede traer un tipo que ya no existe (Título): hay que elegir uno nuevo
     setTipo(TIPOS_DE_ITEM.includes(item.tipo) ? item.tipo : '');
     setCantidad(item.cantidad);
     setPrecio(item.precio);
@@ -783,6 +783,7 @@ export const NuevaCotizacionScreen = () => {
                     <option value="Producto">Producto</option>
                     <option value="Alquiler">Alquiler</option>
                     <option value="Impresora">Impresora</option>
+                    <option value="Servicio">Servicio</option>
                   </select>
                   <ChevronDown className="absolute right-3 bottom-3 w-4 h-4 text-black pointer-events-none" />
                 </div>
@@ -802,7 +803,7 @@ export const NuevaCotizacionScreen = () => {
 
                 {/* Campos numéricos al lado de descripción */}
                 <div className="col-span-7 flex flex-col justify-between h-32">
-                  <div className="flex gap-3">
+                  <div className="flex gap-3 items-end">
                     {/* Cantidad */}
                     <div className="flex-1 space-y-1">
                       <label className="text-s text-white">Cantidad:</label>
@@ -830,7 +831,7 @@ export const NuevaCotizacionScreen = () => {
                     {/* Costo de compra (uso interno): hasta 2 decimales */}
                     {TIPOS_CON_COSTO.includes(tipo) && (
                       <div className="flex-1 space-y-1">
-                        <label className="text-s text-white" title="Uso interno: no aparece en el PDF">Costo de compra:</label>
+                        <label className="text-s text-white" title="Uso interno: no aparece en el PDF">Costo de compra unitario:</label>
                         <input
                           type="number"
                           min={0}
@@ -844,12 +845,22 @@ export const NuevaCotizacionScreen = () => {
                     )}
                   </div>
 
-                  {/* Total del ítem actual */}
-                  <div className="space-y-1">
-                    <label className="text-s text-white">Subtotal: </label>
-                    <div className="w-full bg-[#8E92A7] rounded-full py-2 text-black font-medium text-center text-sm shadow-inner my-2">
-                      {totalItemActual.toFixed(2)}
+                  {/* Total del ítem actual: lo que se cobra y, en uso interno, lo que cuesta comprarlo */}
+                  <div className="flex gap-3 items-end">
+                    <div className="flex-1 space-y-1">
+                      <label className="text-s text-white">Subtotal: </label>
+                      <div className="w-full bg-[#8E92A7] rounded-full py-2 text-black font-medium text-center text-sm shadow-inner my-2">
+                        {totalItemActual.toFixed(2)}
+                      </div>
                     </div>
+                    {TIPOS_CON_COSTO.includes(tipo) && (
+                      <div className="flex-1 space-y-1">
+                        <label className="text-s text-white" title="Cantidad × costo de compra unitario (uso interno)">Costo total de compra:</label>
+                        <div className="w-full bg-[#8E92A7] rounded-full py-2 text-black font-medium text-center text-sm shadow-inner my-2">
+                          {((Number(cantidad) || 0) * (Number(costoCompra) || 0)).toFixed(2)}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -948,6 +959,7 @@ export const NuevaCotizacionScreen = () => {
                 error={errorAnaloga}
                 // Mientras solo esté el diagnóstico (ya pagado) no hay una estimación que corregir
                 costoParametrico={resultado.directosFuturos > 0 ? resultado.costoTotal : 0}
+                imprevistos={resultado.imprevistos}
                 ventaSoles={resultado.ventaSoles}
                 onCopiar={copiarParametros}
               />

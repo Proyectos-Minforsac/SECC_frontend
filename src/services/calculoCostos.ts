@@ -417,3 +417,12 @@ export const aPayloadEstimacion = (
     SOPORTE: { nTecnicos: num(s.nTecnicos), visitas: num(s.visitas), diasPorVisita: num(s.diasPorVisita), nochesPorVisita: num(s.nochesPorVisita) },
   },
 });
+
+// Precio de venta sin IGV con el que el margen llega al mínimo: costo ÷ (1 − mínimo/100), en la moneda de la cotización
+// (el costo va en soles; en dólares se divide por el tipo de cambio). Se redondea hacia arriba al céntimo para que el
+// margen no quede por debajo. null si falta el costo, el mínimo o el tipo de cambio, o si el mínimo es 100 % o más.
+export function precioMinimo(costoSoles: number, margenMinimo: number | null, tipoCambio = 1): number | null {
+  if (margenMinimo === null || !(margenMinimo < 100) || !(costoSoles > 0) || !(tipoCambio > 0)) return null;
+  const precio = costoSoles / (1 - margenMinimo / 100) / tipoCambio;
+  return Math.ceil(precio * 100 - 1e-6) / 100;
+}

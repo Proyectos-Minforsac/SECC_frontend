@@ -14,7 +14,9 @@ export default function CardItem({ id_item, nombre, tipo, cantidad, total, costo
             <span className="text-sm text-gray-500">{tipo}</span>
             {/* Uso interno: el costo de compra no aparece en el PDF del cliente */}
             {costoUnitario !== undefined && (
-              <span className="text-sm text-gray-400">Costo de compra: {costoUnitario.toFixed(2)} c/u</span>
+              <span className="text-sm text-gray-400">
+                Costo de compra: {costoUnitario.toFixed(2)} c/u · total {(cantidad * costoUnitario).toFixed(2)}
+              </span>
             )}
           </div>
         </div>
