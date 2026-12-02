@@ -20,11 +20,11 @@ const CAMPOS_VISITAS: Campo[] = [
   { campo: 'nochesPorVisita', etiqueta: 'Noches/visita' },
 ];
 
-const AYUDA: Record<Actividad, string> = {
-  INSTALACION: 'Técnicos que viajan, días y noches fuera, y viajes (1 si es uno solo). Un viaje adicional es un imprevisto.',
-  MANTENIMIENTO: 'Visitas preventivas que se prevén dentro de la garantía; cada visita es un viaje.',
-  SOPORTE: 'Es por falla: déjalo en 0 visitas y lo cubre la provisión de imprevistos.',
-};
+// const AYUDA: Record<Actividad, string> = {
+//   INSTALACION: 'Técnicos que viajan, días y noches fuera, y viajes (1 si es uno solo). Un viaje adicional es un imprevisto.',
+//   MANTENIMIENTO: 'Visitas preventivas que se prevén dentro de la garantía; cada visita es un viaje.',
+//   SOPORTE: 'Es por falla: déjalo en 0 visitas y lo cubre la provisión de imprevistos.',
+// };
 
 interface ActividadCostosProps {
   etapa: Actividad;
